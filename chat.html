@@ -256,7 +256,55 @@ function drawOrders(){
   $("ol").replaceChildren(...list.map(card));
 }
 $("opb").onclick = () => { const h = $("ol").hidden = !$("ol").hidden; $("opb").textContent = h ? "表示" : "隠す"; };
-
+// ===== LINEで返信のお知らせ（任意） =====
+const LINE_LIFF_ID = "2012851103-uosyRa8M";
+const LINE_WORKER = "";     // ← WorkerのURLを入れる（末尾の / は不要）
+const LINE_ADD_URL = "";    // ← 公式LINEの友だち追加URL（例: https://line.me/R/ti/p/@xxxxxxx）
+const ls = {
+  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+  del: k => { try { localStorage.removeItem(k); } catch {} }
+};
+function lnShow(text, btn, fn){
+  $("lnt").textContent = text;
+  const b = $("lng"); b.hidden = !btn;
+  if (btn) { b.textContent = btn; b.onclick = fn; }
+  $("ln").hidden = false;
+}
+async function lineLink(){
+  try {
+    await liff.init({liffId: LINE_LIFF_ID});
+    if (!liff.isLoggedIn()) { ls.set("line_want", "1"); liff.login({redirectUri: location.href}); return; }
+    ls.del("line_want");
+    const idToken = liff.getIDToken();
+    if (!idToken) throw new Error("no_id_token");
+    const fbTok = await firebase.auth().currentUser.getIdToken();
+    const r = await fetch(LINE_WORKER + "/register", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Authorization": "Bearer " + fbTok},
+      body: JSON.stringify({idToken})
+    });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "register");
+    db.ref("users/" + uid + "/line").set(true);
+    let friend = false;
+    try { friend = (await liff.getFriendship()).friendFlag; } catch (e) {}
+    if (friend) { ls.set("line_ok", "1"); lnShow("✅ LINEでのお知らせを設定しました。返信が届くとLINEに通知されます。"); }
+    else if (LINE_ADD_URL) lnShow("あと1ステップ：公式LINEを友だち追加すると、返信のお知らせが届きます。", "友だち追加", () => { location.href = LINE_ADD_URL; });
+    else lnShow("あと1ステップ：公式LINEの友だち追加をお願いします。");
+  } catch (e) {
+    console.warn("LINE連携に失敗", e);
+    ls.del("line_want");
+    lnShow("LINEの設定に失敗しました。時間をおいて、もう一度お試しください。", "やり直す", lineLink);
+  }
+}
+function initLine(){
+  if (!LINE_WORKER || !window.liff || ls.get("line_ok") === "1") return;
+  if (ls.get("line_want") === "1") { lineLink(); return; }
+  if (Date.now() - Number(ls.get("line_x") || 0) < 7 * 864e5) return;
+  lnShow("🔔 返信が届いたら、LINEでお知らせします（任意）。", "LINEで受け取る", lineLink);
+}
+$("lnx").onclick = () => { $("ln").hidden = true; ls.set("line_x", String(Date.now())); };
 (async () => {
   if (!await identify()) return;
   if (placed) { $("bnid").textContent = placed.slice(0, 20); $("bn").hidden = false; }
