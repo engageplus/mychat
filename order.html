@@ -325,8 +325,9 @@ function drawAll(){
   $("sv").replaceChildren(...items.map((it, i) => ({it, i})).filter(o => inCat(o.it)).map(({it, i}) => {
     const ps = it.plans ? it.plans.map(p => p.price) : [];
     const per = it.consult ? it.priceText : it.paused ? "⚠️ 受付停止中" : it.plans ? (new Set(ps).size === 1 ? yen(ps[0]) + " / " + it.per.toLocaleString() + it.unit : "プランにより異なる") : yen(it.price) + " / " + it.per.toLocaleString() + it.unit;
+    const pcs = (SALE.tiers || []).map(t => t.pct), bn = (saleShown() && pcs.length && !(it.noBonus || it.consult || it.paused)) ? `<small style="display:block;margin-top:4px;font-size:11px;font-weight:700;color:#f3d98f">🎁 +${Math.min(...pcs)}〜${Math.max(...pcs)}%増量対象</small>` : "";
     const sub = it.consult ? "チャットで相談" : it.paused ? "現在、受付を停止しています" : `最低 ${it.min.toLocaleString()}${it.unit}から`;
-    return btn(i===S, `<span>${it.name}${it.badge ? '<span class="badge">' + it.badge + '</span>' : ''}<small>${sub}</small></span><span class="pr">${per}</span>`, () => { S=i; PL=defPlan(item()); Q=item().min; drawAll(); });
+    return btn(i===S, `<span>${it.name}${it.badge ? '<span class="badge">' + it.badge + '</span>' : ''}<small>${sub}</small></span><span class="pr">${per}${bn}</span>`, () => { S=i; PL=defPlan(item()); Q=item().min; drawAll(); });
   }));
   const it = item();
   $("planBox").hidden = !it.plans;
@@ -389,7 +390,7 @@ function drawBonusBar(){
   $("bb").textContent = "✨ +" + Math.min(...pc) + "%〜" + Math.max(...pc) + "%増量対象";
   const items = cart.slice(); if (cur && ($("ac").value.trim() || !cart.length)) items.push(cur);
   const sc = saleCalc(items);
-  $("bs").textContent = sc.pct ? "+" + sc.pct + "%増量対象" : (sc.next ? "あと" + yen(sc.next.min - sc.base) + "で増量対象" : "");
+  $("bs").textContent = sc.pct ? "+" + sc.pct + "%増量対象" : (sc.next ? "合計あと" + yen(sc.next.min - sc.base) + "で増量対象" : "");
   $("bs").hidden = !$("bs").textContent;
 }
 function drawBar0(){
