@@ -14,6 +14,7 @@
    cat : 絞り込みタブの分類（フォロワー／いいね・反応／再生・表示／その他）
    badge : 「👑利用者数No.1」などの目印     aliases : 昔の名前（管理画面の金額チェック用）
    consult:true : 注文ではなく「チャットで相談」にする（priceText:価格の表示、consultText:説明、consultAsk:相談時に自動で入る文）
+    noBonus : true にすると、増量キャンペーンの対象外になります
     consultTpl : 相談の文を送ったあとに、チャット画面に出す入力案内（①②…の行から、入力用の枠が自動で作られます）
    paused:true : 受付停止中にする（pausedText:表示する文）
    ===================================================================== */
@@ -178,7 +179,7 @@ SITE.catalog = [
       hint: "Instagram投稿のURL", ex: "https://www.instagram.com/p/XXXXX",
       start: "0〜1時間（通常は入金確認後、即時スタート）", speed: "100,000回/日", guarantee: "永久減少保証" },
 
-    { name: "運用代行（30日間）", cat: "その他", unit: "件", per: 1, price: 24000, min: 1, max: 1,
+    { name: "運用代行（30日間）", noBonus: true, cat: "その他", unit: "件", per: 1, price: 24000, min: 1, max: 1,
       hint: "InstagramアカウントのURL", ex: "https://www.instagram.com/XXXXX/",
       desc: [
         "【このサービスについて】あなたのInstagramアカウントを、独自の手法で運用代行します。",

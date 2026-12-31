@@ -124,6 +124,12 @@ details.grp[open]>summary::before{content:"▾ "}
 .nts2 ul{list-style:none;margin:8px 0 0;padding:0;font-size:13px;color:var(--sub)}
 .nts2 li{margin:5px 0;line-height:1.6}
 .opt .badge{white-space:nowrap;display:inline-block}
+.sale{background:rgba(217,182,111,.12);border-bottom:1px solid var(--accent);padding:10px 16px;font-size:13px;line-height:1.6}
+.sale b{display:block;color:var(--accent);font-size:15px}
+.sale>span{display:block}
+.sale button{margin-top:2px;background:none;border:0;color:var(--accent);font-size:12px;text-decoration:underline;padding:0}
+.sale #saleD,.sale #saleP{margin-top:6px;white-space:pre-line}
+.sale #saleP{color:var(--warn)}
 </style>
 </head>
 <body>
@@ -132,6 +138,7 @@ details.grp[open]>summary::before{content:"▾ "}
   <b>EngagePlus</b>
   <a class="hc" href="chat.html"><small>ご不明点はお気軽に</small><span>💬 チャットで相談</span></a>
 </header>
+<div class="sale" id="sale" hidden><b id="saleT"></b><span id="saleS"></span><button type="button" id="saleB">条件を見る</button><div id="saleD" hidden></div><p id="saleP" hidden>⚠ 確認用の表示です（公開前のため、お客様には表示されていません）。増量は注文に記録されません。</p></div>
 <div class="w">
   <div id="v1">
     <h2>1. プラットフォーム</h2>
@@ -216,6 +223,7 @@ SITE.orderItems = SITE.orderItems || function (o) { return (o.items && o.items.l
 SITE.orderLine = SITE.orderLine || function (it) { return it.platform + " " + it.service + (it.plan ? "（" + it.plan + "）" : "") + " " + it.qty.toLocaleString("ja-JP") + it.unit; };
 </script>
 <script src="services.js"></script>
+<script src="sale.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -391,6 +399,33 @@ $("go").onclick = () => {
 };
 $("ac").addEventListener("input", drawBar);
 
+// ===== 年始キャンペーン（設定は sale.js） =====
+const SALE = window.SALE || {enabled:false, tiers:[], notes:[]};
+const salePreview = new URLSearchParams(location.search).get("preview") === "sale";
+const saleActive = (t = Date.now()) => !!SALE.enabled && t >= SALE.start && t <= SALE.end;
+const saleShown = () => saleActive() || (salePreview && !!SALE.enabled);
+const catItem = c => { const p = CATALOG.find(x => x.name === c.platform); return p && p.items.find(x => x.name === c.service); };
+const bonusOk = c => { const it = catItem(c); return !!it && !(it.noBonus || it.consult || it.paused); };
+function saleCalc(items){
+  const base = items.filter(bonusOk).reduce((s, i) => s + i.total, 0);
+  const tiers = [...(SALE.tiers || [])].sort((a, b) => a.min - b.min);
+  let tier = null; tiers.forEach(t => { if (base >= t.min) tier = t; });
+  const next = tiers.find(t => base < t.min) || null;
+  const pct = tier ? tier.pct : 0;
+  return {base, pct, next, bonus: items.map(i => bonusOk(i) ? Math.floor(i.qty * pct / 100) : 0)};
+}
+function drawSale(){
+  const el = $("sale");
+  if (!saleShown()) { el.hidden = true; return; }
+  $("saleT").textContent = SALE.title;
+  $("saleS").textContent = SALE.tiers.map(t => yen(t.min) + "以上 " + t.pct + "%").join("／") + " 増量";
+  $("saleD").textContent = "ご注文に、さらに増量します。申請は不要です。\n" + SALE.notes.map(n => "※" + n).join("\n");
+  $("saleP").hidden = saleActive();
+  el.hidden = false;
+}
+$("saleB").onclick = () => { const d = $("saleD"); d.hidden = !d.hidden; $("saleB").textContent = d.hidden ? "条件を見る" : "閉じる"; };
+drawSale(); setInterval(drawSale, 60000);
+
 let pending = null;
 function checkout(includeCurrent){
   const items = [...cart];
@@ -404,15 +439,23 @@ function checkout(includeCurrent){
 }
 function drawConfirm(items){
   const box = $("cl"); box.textContent = "";
-  items.forEach(it => {
+  const sc = saleShown() ? saleCalc(items) : null;
+  items.forEach((it, k) => {
     const r = document.createElement("div"); r.className = "ci";
     const b = document.createElement("div"); b.innerHTML = "<b></b><small></small>";
     b.firstChild.textContent = SITE.orderLine(it); b.lastChild.textContent = yen(it.total) + " ／ " + it.account;
+    if (sc && sc.bonus[k] > 0) { const e = document.createElement("small"); e.style.cssText = "display:block;color:var(--accent)"; e.textContent = "🎁 +" + sc.bonus[k].toLocaleString("ja-JP") + it.unit + " 増量（" + sc.pct + "%）"; b.appendChild(e); }
     r.appendChild(b); box.appendChild(r);
   });
   $("ct").textContent = "合計（税込） " + yen(items.reduce((s, i) => s + i.total, 0));
   const dl = $("cd"); dl.textContent = "";
   const row = (k, html, text) => { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); if (html) dd.innerHTML = html; else dd.textContent = text; dl.append(dt, dd); };
+  if (sc && sc.base > 0 && (sc.pct || sc.next)) {
+    let t = sc.pct ? "対象サービスの合計 " + yen(sc.base) + " のため、" + sc.pct + "%増量が適用されます。" : "対象サービスの合計が " + yen(sc.next.min) + " 以上で " + sc.next.pct + "%増量になります（あと " + yen(sc.next.min - sc.base) + "）。";
+    if (sc.pct && sc.next) t += "あと " + yen(sc.next.min - sc.base) + " で " + sc.next.pct + "%増量です。";
+    if (!saleActive()) t += "（確認用のプレビューです。増量は注文に記録されません）";
+    row("増量キャンペーン", null, t);
+  }
   row("お支払い方法", "PayPay（お客様が作成した送金リンクで送金します）。次の画面で手順を表示します。");
   row("サービスの提供時期", "入金の確認後、通常" + SITE.f(SITE.t.startTime) + "に開始します。数量やSNS側の状況により、前後する場合があります。");
   row("キャンセル・返金", "提供の開始前は、キャンセルできます。開始後は、お客様のご都合によるキャンセル・返金はできません。提供できなかった場合は、" + SITE.f(SITE.t.fallback) + "で対応します。<a href=\"terms.html#refund\">詳しくはこちら</a>");
@@ -423,13 +466,17 @@ function drawConfirm(items){
 }
 async function placeOrder(items){
   $("cgo").disabled = true; $("cerr").textContent = "";
+  let sc = null;
+  try { const off = (await db.ref(".info/serverTimeOffset").once("value")).val() || 0; if (saleActive(Date.now() + off)) sc = saleCalc(items); } catch(e){}
+  if (sc && sc.pct > 0) items = items.map((it, k) => ({...it, bonusQty: sc.bonus[k]}));
   const id = ("EP" + Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2,4)).toUpperCase();
   const now = Date.now(), first = items[0], sum = items.reduce((s,i) => s + i.total, 0);
   const o = {id, uid, name:profile.name, items, platform:first.platform, service:first.service, plan:first.plan, qty:first.qty, unit:first.unit, account:first.account, total:sum, note:$("nt").value.trim(), status:"awaiting_payment", agreedAt:now, termsVer:"2026-10-23", createdAt:now, updatedAt:now};
+  if (sc && sc.pct > 0) o.bonus = {campaign:SALE.id, pct:sc.pct, base:sc.base};
   try {
     await db.ref(`orders/${uid}/${id}`).set(o);
-    const lines = items.map((it, i) => `${i+1}. ${SITE.orderLine(it)} ／ ${yen(it.total)}\n   対象: ${it.account}`).join("\n");
-    say(`【新規注文 ${id}】\n${lines}\n合計 ${yen(sum)}`, `新規注文 ${id}`);
+    const lines = items.map((it, i) => `${i+1}. ${SITE.orderLine(it)}${it.bonusQty ? "（+" + it.bonusQty.toLocaleString("ja-JP") + it.unit + " 増量）" : ""} ／ ${yen(it.total)}\n   対象: ${it.account}`).join("\n");
+    say(`【新規注文 ${id}】\n${lines}\n合計 ${yen(sum)}` + (o.bonus ? `\n🎁 増量キャンペーン ${o.bonus.pct}%` : ""), `新規注文 ${id}`);
     cart = []; saveCart(); $("csheet").hidden = true; showPay(o); return;
   } catch(e){ console.error(e); $("cerr").textContent = "送信に失敗しました。通信状況をご確認のうえ、もう一度お試しください。（" + (e.code || e.message) + "）"; }
   $("cgo").disabled = false;
