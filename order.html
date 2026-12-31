@@ -139,8 +139,7 @@ details.grp[open]>summary::before{content:"▾ "}
 .sale #saleB{position:relative;background:none;border:0;color:#f3d98f;font-size:12px;text-decoration:underline;padding:2px}
 .sale #saleD{position:relative;margin-top:6px;font-size:11.5px;text-align:left;color:#e9d6a6;white-space:pre-line}
 .pvn{margin:12px 16px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;font-size:11px;color:var(--sub)}
-.bb{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(#ffe9a8,#d9b66f);color:#2a1d07;font-size:11.5px;font-weight:800;padding:3px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.45)}
-.bs{margin-left:6px;font-size:11px;font-weight:700;color:#2a1d07;background:#f3d98f;border-radius:8px;padding:1px 6px;white-space:nowrap}
+.bs{display:block;width:max-content;max-width:9.5em;margin:3px 0 0;font-size:11px;font-weight:700;line-height:1.3;color:#2a1d07;background:#f3d98f;border-radius:8px;padding:2px 7px;white-space:normal}
 .bnl{margin-top:8px;font-size:12.5px;font-weight:700;color:#f3d98f}
 </style>
 </head>
@@ -218,7 +217,7 @@ details.grp[open]>summary::before{content:"▾ "}
 </div>
 
 <p class="pvn" id="saleP" hidden>⚠ 確認用の表示です（公開前のため、お客様には表示されていません）。増量は注文に記録されません。</p>
-<div class="bar" id="bar"><span class="bb" id="bb" hidden></span><button class="cr" id="cr" hidden></button><div>
+<div class="bar" id="bar"><button class="cr" id="cr" hidden></button><div>
   <span class="t">この商品（税込）<b id="tot">¥0</b><span class="bs" id="bs" hidden></span></span>
   <button class="ghostb" id="addc">カートに追加</button>
   <button class="go" id="go">注文する</button>
@@ -383,11 +382,10 @@ function drawBar(){ drawBar0(); drawBonusBar(); }
 function drawBonusBar(){
   const it = item(), cur = (!it.consult && !it.paused) ? curItem() : null, pc = (SALE.tiers || []).map(t => t.pct);
   const ok = saleShown() && pc.length && ((cur && bonusOk(cur)) || cart.some(bonusOk));
-  $("bb").hidden = $("bs").hidden = !ok; $("bnl").hidden = !(saleShown() && cur && bonusOk(cur) && pc.length);
+  $("bs").hidden = !ok; $("bnl").hidden = !(saleShown() && cur && bonusOk(cur) && pc.length);
   if (!pc.length) return;
   $("bnl").textContent = "🎁 +" + Math.min(...pc) + "〜" + Math.max(...pc) + "%増量対象商品";
   if (!ok) return;
-  $("bb").textContent = "✨ +" + Math.min(...pc) + "%〜" + Math.max(...pc) + "%増量対象";
   const items = cart.slice(); if (cur && ($("ac").value.trim() || !cart.length)) items.push(cur);
   const sc = saleCalc(items);
   $("bs").textContent = sc.pct ? "+" + sc.pct + "%増量対象" : (sc.next ? "合計あと" + yen(sc.next.min - sc.base) + "で増量対象" : "");
