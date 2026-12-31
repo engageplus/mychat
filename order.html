@@ -124,12 +124,24 @@ details.grp[open]>summary::before{content:"▾ "}
 .nts2 ul{list-style:none;margin:8px 0 0;padding:0;font-size:13px;color:var(--sub)}
 .nts2 li{margin:5px 0;line-height:1.6}
 .opt .badge{white-space:nowrap;display:inline-block}
-.sale{background:rgba(217,182,111,.12);border-bottom:1px solid var(--accent);padding:10px 16px;font-size:13px;line-height:1.6}
-.sale b{display:block;color:var(--accent);font-size:15px}
-.sale>span{display:block}
-.sale button{margin-top:2px;background:none;border:0;color:var(--accent);font-size:12px;text-decoration:underline;padding:0}
-.sale #saleD,.sale #saleP{margin-top:6px;white-space:pre-line}
-.sale #saleP{color:var(--warn)}
+.sale{position:relative;overflow:hidden;margin:10px 12px;padding:14px 12px 12px;text-align:center;border:1.5px solid var(--accent);border-radius:16px;background:linear-gradient(135deg,#2b1e0c,#6b4e1c 48%,#2b1e0c);box-shadow:0 0 0 1px rgba(0,0,0,.5) inset}
+.sale .rb{position:absolute;top:0;width:84px;height:84px;fill:none;stroke:#d9b66f;stroke-width:2;opacity:.7;pointer-events:none}
+.sale .rl{left:0}.sale .rr{right:0;transform:scaleX(-1)}
+.sale .s1{position:relative;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font-size:13px;font-weight:700;color:#f3d98f}
+.sale .s1 i{font-style:normal;font-size:11px;font-weight:600;color:#f3d98f;border:1px solid var(--accent);border-radius:999px;padding:2px 10px;background:rgba(0,0,0,.25)}
+.sale .s2{position:relative;margin:6px 0 2px;font-size:22px;font-weight:800;color:#f3d98f;line-height:1.1}
+.sale .s2 em{font-style:normal;font-size:46px;color:#ffe9a8;text-shadow:0 0 14px rgba(255,214,102,.55)}
+.sale .s3{position:relative;font-size:12px;color:#e9d6a6}
+.sale .tr{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 6px}
+.sale .tc{border:1px solid var(--accent);border-radius:10px;padding:7px 2px;background:rgba(0,0,0,.28)}
+.sale .tc small{display:block;font-size:11px;color:#e9d6a6}
+.sale .tc b{display:block;font-size:14px;color:#f3d98f}
+.sale #saleB{position:relative;background:none;border:0;color:#f3d98f;font-size:12px;text-decoration:underline;padding:2px}
+.sale #saleD{position:relative;margin-top:6px;font-size:11.5px;text-align:left;color:#e9d6a6;white-space:pre-line}
+.pvn{margin:12px 16px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;font-size:11px;color:var(--sub)}
+.bb{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(#ffe9a8,#d9b66f);color:#2a1d07;font-size:11.5px;font-weight:800;padding:3px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.bs{margin-left:6px;font-size:11px;font-weight:700;color:#2a1d07;background:#f3d98f;border-radius:8px;padding:1px 6px;white-space:nowrap}
+.bnl{margin-top:8px;font-size:12.5px;font-weight:700;color:#f3d98f}
 </style>
 </head>
 <body>
@@ -138,7 +150,15 @@ details.grp[open]>summary::before{content:"▾ "}
   <b>EngagePlus</b>
   <a class="hc" href="chat.html"><small>ご不明点はお気軽に</small><span>💬 チャットで相談</span></a>
 </header>
-<div class="sale" id="sale" hidden><b id="saleT"></b><span id="saleS"></span><button type="button" id="saleB">条件を見る</button><div id="saleD" hidden></div><p id="saleP" hidden>⚠ 確認用の表示です（公開前のため、お客様には表示されていません）。増量は注文に記録されません。</p></div>
+<div class="sale" id="sale" hidden>
+<svg class="rb rl" viewBox="0 0 84 84" aria-hidden="true"><path d="M0 58C28 56 46 34 58 0"/><path d="M0 78C40 74 68 46 80 0"/></svg><svg class="rb rr" viewBox="0 0 84 84" aria-hidden="true"><path d="M0 58C28 56 46 34 58 0"/><path d="M0 78C40 74 68 46 80 0"/></svg>
+<div class="s1"><span id="saleT"></span><i id="saleDt"></i></div>
+<div class="s2">最大 <em id="saleMax"></em> 増量</div>
+<div class="s3">今なら購入金額に応じてボーナス増量中！</div>
+<div class="tr" id="saleTi"></div>
+<button type="button" id="saleB">増量条件を見る ›</button>
+<div id="saleD" hidden></div>
+</div>
 <div class="w">
   <div id="v1">
     <h2>1. プラットフォーム</h2>
@@ -146,7 +166,7 @@ details.grp[open]>summary::before{content:"▾ "}
     <h2>2. サービス</h2>
     <div class="opt" id="sv"></div>
     <div id="planBox" hidden><h2 id="pln">プラン</h2><div class="opt" id="pl"></div></div>
-    <div id="inf" class="inf" hidden><div class="chips2" id="chp"></div><div id="dsc" class="dsc"></div><div id="nts" class="nts2" hidden><ul></ul></div></div>
+    <div id="inf" class="inf" hidden><div class="chips2" id="chp"></div><div class="bnl" id="bnl" hidden></div><div id="dsc" class="dsc"></div><div id="nts" class="nts2" hidden><ul></ul></div></div>
     <div id="consultBox" class="inf" hidden><b>このサービスは、チャットでご相談ください</b><p id="cmsg" style="white-space:pre-line;margin:8px 0"></p><a class="ghost" id="clink" href="#">💬 チャットで相談する</a></div>
     <div id="pausedBox" class="inf" hidden><b>⚠️ 受付停止中</b><p id="pmsg" style="margin:8px 0 0"></p></div>
     <div id="orderArea">
@@ -197,8 +217,9 @@ details.grp[open]>summary::before{content:"▾ "}
   </div>
 </div>
 
-<div class="bar" id="bar"><button class="cr" id="cr" hidden></button><div>
-  <span class="t">この商品（税込）<b id="tot">¥0</b></span>
+<p class="pvn" id="saleP" hidden>⚠ 確認用の表示です（公開前のため、お客様には表示されていません）。増量は注文に記録されません。</p>
+<div class="bar" id="bar"><span class="bb" id="bb" hidden></span><button class="cr" id="cr" hidden></button><div>
+  <span class="t">この商品（税込）<b id="tot">¥0</b><span class="bs" id="bs" hidden></span></span>
   <button class="ghostb" id="addc">カートに追加</button>
   <button class="go" id="go">注文する</button>
 </div><p class="nb" style="margin:6px auto 0;text-align:center">ご注文により、<a href="terms.html">利用規約</a>に同意したものとみなします。</p></div>
@@ -357,7 +378,21 @@ const saveCart = () => { try { localStorage.setItem("ep_cart", JSON.stringify(ca
 const cartSum = () => cart.reduce((s,i) => s + i.total, 0);
 const curItem = () => { const it = item(); return {platform:CATALOG[P].name, service:it.name, plan:it.plans ? it.plans[PL].name : "", qty:Q, unit:it.unit, total:total(), account:$("ac").value.trim(), notice:it.chatNotice || "", hasNotes:!!(it.notes && it.notes.length)}; };
 function toast(m){ const e = $("toast"); e.textContent = m; e.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => e.hidden = true, 2200); }
-function drawBar(){
+function drawBar(){ drawBar0(); drawBonusBar(); }
+function drawBonusBar(){
+  const it = item(), cur = (!it.consult && !it.paused) ? curItem() : null, pc = (SALE.tiers || []).map(t => t.pct);
+  const ok = saleShown() && pc.length && ((cur && bonusOk(cur)) || cart.some(bonusOk));
+  $("bb").hidden = $("bs").hidden = !ok; $("bnl").hidden = !(saleShown() && cur && bonusOk(cur) && pc.length);
+  if (!pc.length) return;
+  $("bnl").textContent = "🎁 +" + Math.min(...pc) + "〜" + Math.max(...pc) + "%増量対象商品";
+  if (!ok) return;
+  $("bb").textContent = "✨ +" + Math.min(...pc) + "%〜" + Math.max(...pc) + "%増量対象";
+  const items = cart.slice(); if (cur && ($("ac").value.trim() || !cart.length)) items.push(cur);
+  const sc = saleCalc(items);
+  $("bs").textContent = sc.pct ? "+" + sc.pct + "%増量対象" : (sc.next ? "あと" + yen(sc.next.min - sc.base) + "で増量対象" : "");
+  $("bs").hidden = !$("bs").textContent;
+}
+function drawBar0(){
   const it = item(), off = !!(it.consult || it.paused);
   $("cr").hidden = !cart.length;
   $("cr").textContent = `🛒 カート ${cart.length}/${MAXI}品目　${yen(cartSum())}　▲`;
@@ -416,14 +451,16 @@ function saleCalc(items){
 }
 function drawSale(){
   const el = $("sale");
-  if (!saleShown()) { el.hidden = true; return; }
-  $("saleT").textContent = SALE.title;
-  $("saleS").textContent = SALE.tiers.map(t => yen(t.min) + "以上 " + t.pct + "%").join("／") + " 増量";
+  if (!saleShown()) { el.hidden = true; $("saleP").hidden = true; return; }
+  $("saleT").textContent = SALE.title; $("saleDt").textContent = SALE.dateLabel || "";
+  $("saleMax").textContent = Math.max(...SALE.tiers.map(t => t.pct)) + "%";
+  const ti = $("saleTi"); ti.textContent = "";
+  SALE.tiers.forEach(t => { const d = document.createElement("div"), s = document.createElement("small"), b = document.createElement("b"); d.className = "tc"; s.textContent = yen(t.min) + "〜"; b.textContent = "+" + t.pct + "%増量"; d.append(s, b); ti.appendChild(d); });
   $("saleD").textContent = "ご注文に、さらに増量します。申請は不要です。\n" + SALE.notes.map(n => "※" + n).join("\n");
   $("saleP").hidden = saleActive();
   el.hidden = false;
 }
-$("saleB").onclick = () => { const d = $("saleD"); d.hidden = !d.hidden; $("saleB").textContent = d.hidden ? "条件を見る" : "閉じる"; };
+$("saleB").onclick = () => { const d = $("saleD"); d.hidden = !d.hidden; $("saleB").textContent = d.hidden ? "増量条件を見る ›" : "閉じる ›"; };
 drawSale(); setInterval(drawSale, 60000);
 
 let pending = null;
